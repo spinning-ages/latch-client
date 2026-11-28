@@ -2,6 +2,8 @@
   <img src="docs/brand/banner.png" alt="Latch" width="720">
 </p>
 
+<h1 align="center">Latch 1.5.2 Legacy</h1>
+
 <p align="center">
   <strong>A quiet Windows VPN and proxy client for the servers you already use.</strong><br>
   System proxy · Full TUN · Local proxy · WireGuard · OpenVPN
@@ -9,7 +11,7 @@
 
 <p align="center">
   <a href="https://spinning-ages.com"><img alt="Website" src="https://img.shields.io/badge/website-spinning--ages.com-2f7d5b?style=flat-square"></a>
-  <img alt="Version 1.5.0" src="https://img.shields.io/badge/version-1.5.0-1f6feb?style=flat-square">
+  <img alt="Version 1.5.2" src="https://img.shields.io/badge/version-1.5.2--legacy-1f6feb?style=flat-square">
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-555?style=flat-square">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555?style=flat-square"></a>
 </p>
@@ -25,6 +27,8 @@
 
 ---
 
+> **Version lines.** `1.5.2 Legacy` is the current Electron build for Windows 10/11 x64. For Windows 7/8/8.1 and 32-bit builds use [`1.5.1 Legacy`](https://github.com/spinning-ages/latch-client/releases/tag/v1.5.1). The Rust/Tauri build is `2.0.0`.
+
 Latch is a desktop control surface for VPN and proxy configurations you already own. Import a profile, choose how traffic should be routed, and connect. It does not sell subscriptions, create accounts, or require a Latch server.
 
 | Dark | Light |
@@ -35,7 +39,7 @@ Latch is a desktop control surface for VPN and proxy configurations you already 
 
 ### Installer (recommended)
 
-1. Download **[Latch-Setup-1.5.0.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-Setup-1.5.0.exe)**.
+1. Download **[Latch-Setup-1.5.2-x64.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-Setup-1.5.2-x64.exe)**.
 2. Run the installer and choose a destination folder.
 3. Launch Latch from the Start menu or desktop shortcut.
 
@@ -43,7 +47,7 @@ The build is not code-signed. If Windows SmartScreen shows a warning, open **Mor
 
 ### Portable
 
-Download **[Latch-1.5.0-Windows-Portable.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-1.5.0-Windows-Portable.exe)** and run it from a permanent folder. No installation is required. Keep the file in the same location if you enable launch at sign-in.
+Download **[Latch-1.5.2-Windows-x64-Portable.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-1.5.2-Windows-x64-Portable.exe)** and run it from a permanent folder. No installation is required. Keep the file in the same location if you enable launch at sign-in.
 
 ### Requirements
 
