@@ -47,7 +47,8 @@
       "../bin/wireguard.exe": "bin/wireguard.exe",
       "../bin/wg.exe": "bin/wg.exe",
       "../bin/wintun.dll": "bin/wintun.dll",
-      "../bin/tunnel.dll": "bin/tunnel.dll"
+      "../bin/tunnel.dll": "bin/tunnel.dll",
+      "../bin/winsw/": "bin/winsw/"
     },
     "windows": {
       "nsis": {

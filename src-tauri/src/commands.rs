@@ -2,6 +2,7 @@ use crate::autostart;
 use crate::models::PROTOCOLS;
 use crate::parser;
 use crate::paths;
+use crate::service;
 use crate::state::AppState;
 use crate::store::ProfileInput as StoreProfileInput;
 use crate::subscriptions;
@@ -11,7 +12,7 @@ use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Emitter, State};
 
 #[tauri::command]
-pub fn app_status(app: AppHandle, state: State<'_, AppState>) -> Result<Value, String> {
+pub async fn app_status(app: AppHandle, state: State<'_, AppState>) -> Result<Value, String> {
     let sing_box = paths::engine(&app, "sing-box/sing-box.exe").exists();
     let wireguard =
         paths::engine(&app, "wireguard.exe").exists() && paths::engine(&app, "wg.exe").exists();
@@ -28,7 +29,11 @@ pub fn app_status(app: AppHandle, state: State<'_, AppState>) -> Result<Value, S
         };
         backends.insert((*protocol).to_string(), Value::Bool(available));
     }
-    let service = json!({"installed": false, "running": false, "unsupported": true});
+    let service = service::status().await.unwrap_or(service::ServiceStatus {
+        installed: false,
+        running: false,
+        state: None,
+    });
     let _ = state;
     Ok(json!({
         "elevated": is_elevated(),
@@ -342,23 +347,28 @@ pub fn settings_get(state: State<'_, AppState>) -> Result<Value, String> {
 }
 
 #[tauri::command]
-pub fn settings_update(state: State<'_, AppState>, patch: Value) -> Result<Value, String> {
-    if patch.get("serviceMode").and_then(Value::as_bool) == Some(true) {
-        return Err(
-            "The Windows service backend has not been ported to the Rust shell yet.".into(),
-        );
-    }
-    if patch.get("serviceAutoStart").and_then(Value::as_bool) == Some(true) {
-        return Err(
-            "The Windows service backend has not been ported to the Rust shell yet.".into(),
-        );
-    }
+pub async fn settings_update(state: State<'_, AppState>, patch: Value) -> Result<Value, String> {
+    let service_patch = patch.get("serviceMode").is_some()
+        || patch.get("serviceAutoStart").is_some()
+        || patch.get("autoReconnect").is_some();
     let auto_start = patch.get("autoStart").and_then(Value::as_bool);
-    let mut store = state.store.lock().map_err(|e| e.to_string())?;
-    let settings = store.update_settings(patch)?;
-    drop(store);
+    let settings = {
+        let mut store = state.store.lock().map_err(|e| e.to_string())?;
+        store.update_settings(patch)?
+    };
     if let Some(enabled) = auto_start {
         autostart::set_enabled(enabled)?;
+    }
+    if service_patch
+        && service::status()
+            .await
+            .map(|status| status.installed)
+            .unwrap_or(false)
+    {
+        if !is_elevated() {
+            return Err("Restart Latch as administrator to change service settings.".into());
+        }
+        service::configure(&settings).await?;
     }
     serde_json::to_value(settings).map_err(|e| e.to_string())
 }
@@ -391,14 +401,27 @@ pub fn split_pick_app() -> Result<Value, String> {
 }
 
 #[tauri::command]
-pub fn service_status() -> Value {
-    json!({"installed": false, "running": false, "unsupported": true})
+pub async fn service_status() -> Result<service::ServiceStatus, String> {
+    service::status().await
 }
 
 #[tauri::command]
-pub fn service_action(action: String) -> Result<Value, String> {
-    let _ = action;
-    Err("The Windows service backend has not been ported to the Rust shell yet.".into())
+pub async fn service_action(
+    app: AppHandle,
+    action: String,
+) -> Result<service::ServiceStatus, String> {
+    if !is_elevated() {
+        return Err("Restart Latch as administrator to manage the Windows service.".into());
+    }
+    match action.as_str() {
+        "install" => service::install(&app).await,
+        "uninstall" => service::uninstall(false).await,
+        "stop" => {
+            service::stop().await?;
+            service::status().await
+        }
+        _ => Err("Unknown service action.".into()),
+    }
 }
 
 #[tauri::command]

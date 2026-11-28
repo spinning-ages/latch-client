@@ -3,7 +3,9 @@ use crate::openvpn::OpenVpnBackend;
 use crate::paths;
 use crate::probe;
 use crate::proxy;
+use crate::service;
 use crate::singbox::{self, ConfigOptions};
+use crate::split::{self, AppliedRoute};
 use crate::telemetry::{self, Endpoint};
 use crate::wireguard::WireGuardBackend;
 use serde::{Deserialize, Serialize};
@@ -48,6 +50,8 @@ pub struct VpnManager {
     latency_task: Option<JoinHandle<()>>,
     wireguard: Option<WireGuardBackend>,
     openvpn: Option<OpenVpnBackend>,
+    service_active: bool,
+    applied_routes: Vec<AppliedRoute>,
 }
 
 impl Default for VpnManager {
@@ -64,6 +68,8 @@ impl Default for VpnManager {
             latency_task: None,
             wireguard: None,
             openvpn: None,
+            service_active: false,
+            applied_routes: Vec::new(),
         }
     }
 }
@@ -96,20 +102,10 @@ impl VpnManager {
         if self.active.is_some() {
             self.disconnect(app).await?;
         }
-        if settings.service_mode {
-            return Err(
-                "The Windows service backend has not been ported to the Rust shell yet.".into(),
-            );
-        }
-
         let raw = profile
             .raw
             .clone()
             .ok_or_else(|| "Profile configuration is missing.".to_string())?;
-        if !crate::certificate::parse_pins(&raw)?.is_empty() {
-            return Err("Certificate pinning has not been ported to the Rust shell yet.".into());
-        }
-
         self.set_state(app, "connecting", None);
         let _ = app.emit(
             "vpn:log",
@@ -161,27 +157,48 @@ impl VpnManager {
         split: SplitTunnel,
         wireguard: bool,
     ) -> Result<Value, String> {
-        if split.mode != "off" {
-            let error = "Split tunneling for native profiles is not ported yet.".to_string();
+        if split.mode == "advanced" {
+            let error = "Advanced routing is not supported for native VPN profiles.".to_string();
             self.set_state(app, "error", Some(error.clone()));
             return Err(error);
         }
+        if split.mode == "include" && !wireguard {
+            let error = "Include mode requires a WireGuard profile.".to_string();
+            self.set_state(app, "error", Some(error.clone()));
+            return Err(error);
+        }
+        let effective = if wireguard && split.mode == "include" {
+            split::apply_to_wireguard_config(raw, &split)
+        } else {
+            raw.to_string()
+        };
 
         let result = if wireguard {
             let mut backend = WireGuardBackend::new(app);
-            let result = backend.connect(app, raw).await;
+            let result = backend.connect(app, &effective).await;
             if result.is_ok() {
                 self.wireguard = Some(backend);
             }
             result
         } else {
             let mut backend = OpenVpnBackend::new(app);
-            let result = backend.connect(app, raw).await;
+            let result = backend.connect(app, &effective).await;
             if result.is_ok() {
                 self.openvpn = Some(backend);
             }
             result
         };
+
+        if result.is_ok() && split.mode == "exclude" {
+            match split::add_exclude_routes(&split).await {
+                Ok(routes) => self.applied_routes = routes,
+                Err(error) => {
+                    self.cleanup(app).await;
+                    self.set_state(app, "error", Some(error.clone()));
+                    return Err(error);
+                }
+            }
+        }
 
         match result {
             Ok(()) => {
@@ -265,7 +282,37 @@ impl VpnManager {
         settings: Settings,
         split: SplitTunnel,
     ) -> Result<ActiveInfo, String> {
-        let outbound = singbox::to_outbound(raw)?;
+        let mut outbound = singbox::to_outbound(raw)?;
+        let pins = crate::certificate::parse_pins(raw)?;
+        if !pins.is_empty() {
+            let tls = outbound
+                .get("tls")
+                .and_then(Value::as_object)
+                .ok_or_else(|| "Certificate pinning requires ordinary TLS.".to_string())?;
+            if tls.get("enabled").and_then(Value::as_bool) != Some(true)
+                || tls.contains_key("reality")
+            {
+                return Err("Certificate pinning requires ordinary TLS.".into());
+            }
+            let server = outbound
+                .get("server")
+                .and_then(Value::as_str)
+                .ok_or_else(|| "The profile has no server address.".to_string())?;
+            let port = outbound
+                .get("server_port")
+                .and_then(Value::as_u64)
+                .ok_or_else(|| "The profile has no server port.".to_string())?
+                as u16;
+            let server_name = tls
+                .get("server_name")
+                .and_then(Value::as_str)
+                .unwrap_or(server);
+            let spki =
+                crate::certificate::verify_pinned_certificate(server, port, server_name, &pins)
+                    .await?;
+            outbound["tls"]["certificate_public_key_sha256"] = json!([spki]);
+            outbound["tls"]["insecure"] = json!(false);
+        }
         let endpoint = telemetry::create_endpoint().await?;
         let mode = settings.connection_mode.clone();
         let config = singbox::build_config(
@@ -277,7 +324,7 @@ impl VpnManager {
                 tun_stack: settings.tun_stack.clone(),
                 tun_mtu: settings.tun_mtu,
                 tun_ipv6: settings.tun_ipv6,
-                service_mode: false,
+                service_mode: settings.service_mode,
                 default_interface: None,
             },
         );
@@ -285,6 +332,37 @@ impl VpnManager {
         config["experimental"] = json!({
             "clash_api": telemetry::api_config(&endpoint),
         });
+
+        if settings.service_mode {
+            let meta = json!({
+                "name": profile.meta.name,
+                "protocol": profile.meta.protocol,
+                "profileId": profile.meta.id,
+                "telemetry": {"port": endpoint.port, "secret": endpoint.secret},
+            });
+            service::start(app, config, meta, &settings).await?;
+            self.service_active = true;
+            probe::probe_direct(&settings.test_url)
+                .await
+                .map_err(|error| {
+                    format!("Windows service could not carry HTTPS traffic: {error}")
+                })?;
+            self.start_stats(
+                app.clone(),
+                endpoint,
+                settings.local_port,
+                "tun".into(),
+                settings.test_url.clone(),
+            );
+            return Ok(ActiveInfo {
+                profile_id: profile.meta.id.clone(),
+                protocol: profile.meta.protocol.clone(),
+                name: profile.meta.name.clone(),
+                connected_at: now_ms(),
+                mode: "tun".into(),
+                service: true,
+            });
+        }
 
         let exe = paths::engine(app, "sing-box/sing-box.exe");
         if !exe.exists() {
@@ -457,6 +535,63 @@ impl VpnManager {
         }));
     }
 
+    pub async fn restore_service(
+        &mut self,
+        app: &AppHandle,
+        settings: Settings,
+    ) -> Result<bool, String> {
+        if !service::status().await?.running {
+            return Ok(false);
+        }
+        let session = service::session().unwrap_or_else(|| json!({}));
+        let profile_id = session
+            .get("profileId")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        let protocol = session
+            .get("protocol")
+            .and_then(Value::as_str)
+            .unwrap_or("trojan")
+            .to_string();
+        let name = session
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or("Latch Windows service")
+            .to_string();
+        let connected_at = session
+            .get("connectedAt")
+            .and_then(Value::as_u64)
+            .unwrap_or_else(now_ms);
+        self.active = Some(ActiveInfo {
+            profile_id,
+            protocol,
+            name,
+            connected_at,
+            mode: "tun".into(),
+            service: true,
+        });
+        self.service_active = true;
+        self.set_state(app, "connected", None);
+        if let Some(endpoint) = session.get("telemetry").and_then(|value| {
+            Some(Endpoint {
+                port: value.get("port")?.as_u64()? as u16,
+                secret: value.get("secret")?.as_str()?.to_string(),
+            })
+        }) {
+            self.start_stats(
+                app.clone(),
+                endpoint,
+                settings.local_port,
+                "tun".into(),
+                settings.test_url,
+            );
+        } else {
+            self.start_native_stats(app.clone(), settings.test_url);
+        }
+        Ok(true)
+    }
+
     pub async fn disconnect(&mut self, app: &AppHandle) -> Result<(), String> {
         if self.state == "disconnected" && self.child.is_none() {
             return Ok(());
@@ -478,6 +613,14 @@ impl VpnManager {
         }
         if let Some(task) = self.latency_task.take() {
             task.abort();
+        }
+        if self.service_active {
+            let _ = service::stop().await;
+            self.service_active = false;
+        }
+        if !self.applied_routes.is_empty() {
+            split::remove_exclude_routes(&self.applied_routes).await;
+            self.applied_routes.clear();
         }
         if let Some(mut backend) = self.wireguard.take() {
             backend.disconnect(app).await;

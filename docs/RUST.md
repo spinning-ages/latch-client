@@ -18,16 +18,14 @@ Implemented in Rust:
 - HTTPS connection checks, traffic counters and latency refresh;
 - advanced routing rules;
 - native WireGuard and OpenVPN backends;
+- the optional Windows service, including startup and reconnect policy;
+- certificate pinning with full-chain fingerprint verification and an SPKI pin;
+- native split tunneling for WireGuard (include/exclude) and OpenVPN (exclude);
 - window opacity, launch at sign-in and automatic connection on startup.
 
-Not ported yet:
-
-- the optional Windows service;
-- certificate pinning verification;
-- native split tunneling.
-
-Those paths return an explicit error instead of silently falling back to a
-different mode.
+The Windows service and live VPN paths require administrator rights and real
+servers. They compile and pass unit tests, but were not exercised against a
+live tunnel in this environment.
 
 ## Development
 

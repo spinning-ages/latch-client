@@ -9,7 +9,9 @@ mod paths;
 mod probe;
 mod proxy;
 mod routing;
+mod service;
 mod singbox;
+mod split;
 mod state;
 mod store;
 mod subscriptions;
@@ -50,6 +52,7 @@ pub fn run() {
                     let _ = window.set_focus();
                 }
             }
+            start_restore_service(app.handle().clone());
             start_auto_connect(app.handle().clone());
             start_subscription_refresh(app.handle().clone());
 
@@ -175,6 +178,22 @@ fn show_main(app: &tauri::AppHandle) {
         let _ = window.show();
         let _ = window.set_focus();
     }
+}
+
+fn start_restore_service(app: tauri::AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        let state = app.state::<AppState>();
+        let settings = {
+            let Ok(store) = state.store.lock() else {
+                return;
+            };
+            store.settings()
+        };
+        let mut manager = state.manager.lock().await;
+        if manager.state == "disconnected" {
+            let _ = manager.restore_service(&app, settings).await;
+        }
+    });
 }
 
 fn start_subscription_refresh(app: tauri::AppHandle) {

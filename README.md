@@ -20,7 +20,7 @@ Latch is a desktop control surface for VPN and proxy configurations you already 
 
 This is the **2.x modern line**: a Rust/Tauri shell with the same interface and engines as the legacy Electron app. The 1.x line remains available for Windows 7/8/8.1 and 32-bit systems; see [Version lines](docs/VERSIONS.md).
 
-> **Status: 2.0.0.** The Rust shell is the current modern line. The Windows service, certificate pinning and native split tunneling are not included yet; use `1.5.2 Legacy` if you need the full Electron feature set.
+> **Status: 2.0.0.** The Rust shell is the current modern line. It includes the optional Windows service, certificate pinning and native split tunneling. Live VPN and service installation tests were not run in the build environment; verify with a test profile first.
 
 | Dark | Light |
 |:---:|:---:|
@@ -37,13 +37,10 @@ This is the **2.x modern line**: a Rust/Tauri shell with the same interface and 
 - HTTPS connection checks, traffic counters and latency refresh.
 - Advanced routing rules.
 - Native WireGuard and OpenVPN backends.
+- Optional Latch Tunnel Windows service.
+- Certificate pinning with full-chain fingerprint verification.
+- Split tunneling for native WireGuard/OpenVPN profiles.
 - Window opacity, launch at sign-in and automatic connection on startup.
-
-Still in progress:
-
-- the optional Latch Tunnel Windows service;
-- certificate pinning verification;
-- split tunneling for native WireGuard/OpenVPN profiles.
 
 The engine paths are resolved from `bin/` during development and from bundled
 resources in a release build. `bin/` is not tracked in git; see
