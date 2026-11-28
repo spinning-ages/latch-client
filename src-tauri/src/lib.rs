@@ -3,6 +3,7 @@ mod certificate;
 mod commands;
 mod manager;
 mod models;
+mod openvpn;
 mod parser;
 mod paths;
 mod probe;
@@ -14,6 +15,7 @@ mod store;
 mod subscriptions;
 mod telemetry;
 mod window_ext;
+mod wireguard;
 
 use state::AppState;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};

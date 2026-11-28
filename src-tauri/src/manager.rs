@@ -1,9 +1,11 @@
 use crate::models::{ProfileFull, Settings, SplitTunnel};
+use crate::openvpn::OpenVpnBackend;
 use crate::paths;
 use crate::probe;
 use crate::proxy;
 use crate::singbox::{self, ConfigOptions};
 use crate::telemetry::{self, Endpoint};
+use crate::wireguard::WireGuardBackend;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::path::PathBuf;
@@ -44,6 +46,8 @@ pub struct VpnManager {
     telemetry: Option<Endpoint>,
     stats_task: Option<JoinHandle<()>>,
     latency_task: Option<JoinHandle<()>>,
+    wireguard: Option<WireGuardBackend>,
+    openvpn: Option<OpenVpnBackend>,
 }
 
 impl Default for VpnManager {
@@ -58,6 +62,8 @@ impl Default for VpnManager {
             telemetry: None,
             stats_task: None,
             latency_task: None,
+            wireguard: None,
+            openvpn: None,
         }
     }
 }
@@ -100,12 +106,6 @@ impl VpnManager {
             .raw
             .clone()
             .ok_or_else(|| "Profile configuration is missing.".to_string())?;
-        if ["wireguard", "openvpn"].contains(&profile.meta.protocol.as_str()) {
-            return Err(format!(
-                "The native {} backend has not been ported to the Rust shell yet.",
-                profile.meta.protocol
-            ));
-        }
         if !crate::certificate::parse_pins(&raw)?.is_empty() {
             return Err("Certificate pinning has not been ported to the Rust shell yet.".into());
         }
@@ -115,6 +115,17 @@ impl VpnManager {
             "vpn:log",
             json!({"time": now_ms(), "line": format!("Connecting \"{}\" via {}…", profile.meta.name, profile.meta.protocol)}),
         );
+
+        if profile.meta.protocol == "wireguard" {
+            return self
+                .connect_native(app, profile, &raw, &settings, split, true)
+                .await;
+        }
+        if profile.meta.protocol == "openvpn" {
+            return self
+                .connect_native(app, profile, &raw, &settings, split, false)
+                .await;
+        }
 
         let result = self
             .connect_inner(app, profile, &raw, settings.clone(), split)
@@ -139,6 +150,111 @@ impl VpnManager {
                 Err(error)
             }
         }
+    }
+
+    async fn connect_native(
+        &mut self,
+        app: &AppHandle,
+        profile: &ProfileFull,
+        raw: &str,
+        settings: &Settings,
+        split: SplitTunnel,
+        wireguard: bool,
+    ) -> Result<Value, String> {
+        if split.mode != "off" {
+            let error = "Split tunneling for native profiles is not ported yet.".to_string();
+            self.set_state(app, "error", Some(error.clone()));
+            return Err(error);
+        }
+
+        let result = if wireguard {
+            let mut backend = WireGuardBackend::new(app);
+            let result = backend.connect(app, raw).await;
+            if result.is_ok() {
+                self.wireguard = Some(backend);
+            }
+            result
+        } else {
+            let mut backend = OpenVpnBackend::new(app);
+            let result = backend.connect(app, raw).await;
+            if result.is_ok() {
+                self.openvpn = Some(backend);
+            }
+            result
+        };
+
+        match result {
+            Ok(()) => {
+                let info = ActiveInfo {
+                    profile_id: profile.meta.id.clone(),
+                    protocol: profile.meta.protocol.clone(),
+                    name: profile.meta.name.clone(),
+                    connected_at: now_ms(),
+                    mode: "native".into(),
+                    service: false,
+                };
+                self.active = Some(info.clone());
+                self.start_native_stats(app.clone(), settings.test_url.clone());
+                self.set_state(app, "connected", None);
+                let _ = app.emit(
+                    "vpn:log",
+                    json!({"time": now_ms(), "line": format!("Connected: {}.", info.name)}),
+                );
+                Ok(serde_json::to_value(info).unwrap_or(Value::Null))
+            }
+            Err(error) => {
+                self.cleanup(app).await;
+                self.set_state(app, "error", Some(error.clone()));
+                let _ = app.emit(
+                    "vpn:log",
+                    json!({"time": now_ms(), "line": format!("Error: {}", error)}),
+                );
+                Err(error)
+            }
+        }
+    }
+
+    fn start_native_stats(&mut self, app: AppHandle, test_url: String) {
+        if let Some(task) = self.stats_task.take() {
+            task.abort();
+        }
+        if let Some(task) = self.latency_task.take() {
+            task.abort();
+        }
+        let started = Instant::now();
+        let app_stats = app.clone();
+        self.stats_task = Some(tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(Duration::from_secs(1)).await;
+                let _ = app_stats.emit(
+                    "vpn:stats",
+                    json!({
+                        "rx": Value::Null,
+                        "tx": Value::Null,
+                        "uptime": started.elapsed().as_millis() as u64,
+                    }),
+                );
+            }
+        }));
+        let app_latency = app;
+        self.latency_task = Some(tokio::spawn(async move {
+            loop {
+                let payload = match probe::probe_direct(&test_url).await {
+                    Ok(timing) => json!({
+                        "milliseconds": timing.request_ms,
+                        "totalMilliseconds": timing.total_ms,
+                        "checkedAt": now_ms(),
+                    }),
+                    Err(error) => json!({
+                        "milliseconds": Value::Null,
+                        "error": error,
+                        "checkedAt": now_ms(),
+                    }),
+                };
+                let _ = app_latency.emit("vpn:latency", payload);
+                tokio::time::sleep(Duration::from_secs(30)).await;
+            }
+        }));
     }
 
     async fn connect_inner(
@@ -356,12 +472,18 @@ impl VpnManager {
         Ok(())
     }
 
-    async fn cleanup(&mut self, _app: &AppHandle) {
+    async fn cleanup(&mut self, app: &AppHandle) {
         if let Some(task) = self.stats_task.take() {
             task.abort();
         }
         if let Some(task) = self.latency_task.take() {
             task.abort();
+        }
+        if let Some(mut backend) = self.wireguard.take() {
+            backend.disconnect(app).await;
+        }
+        if let Some(mut backend) = self.openvpn.take() {
+            backend.disconnect(app).await;
         }
         if self.owns_proxy {
             let _ = proxy::clear_system_proxy(Some(std::process::id()));

@@ -13,10 +13,9 @@ use tauri::{AppHandle, Emitter, State};
 #[tauri::command]
 pub fn app_status(app: AppHandle, state: State<'_, AppState>) -> Result<Value, String> {
     let sing_box = paths::engine(&app, "sing-box/sing-box.exe").exists();
-    // Native backends are not ported to the Rust shell yet; report them as
-    // unavailable so the UI does not claim a working connection path.
-    let wireguard = false;
-    let openvpn = false;
+    let wireguard =
+        paths::engine(&app, "wireguard.exe").exists() && paths::engine(&app, "wg.exe").exists();
+    let openvpn = paths::engine(&app, "openvpn/openvpn.exe").exists();
     let mut backends = Map::new();
     for protocol in PROTOCOLS {
         let available = match *protocol {

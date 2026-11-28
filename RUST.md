@@ -16,13 +16,14 @@ Implemented in Rust:
 - Windows system proxy with snapshot/restore and WinINet refresh;
 - HTTPS connection checks, traffic counters and latency refresh;
 - advanced routing rules;
+- native WireGuard and OpenVPN backends;
 - window opacity, launch at sign-in and automatic connection on startup.
 
 Not ported yet:
 
-- native WireGuard and OpenVPN backends;
 - the optional Windows service;
-- certificate pinning verification.
+- certificate pinning verification;
+- native split tunneling.
 
 Those paths return an explicit error instead of silently falling back to a
 different mode.
