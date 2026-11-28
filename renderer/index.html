@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <title>Latch</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="shell">
+
+    <!-- LEFT NAV RAIL -->
+    <nav class="rail">
+      <div class="rail__brand">
+        <img class="rail__word" src="assets/wordmark.png" alt="LATCH" draggable="false" />
+      </div>
+
+      <ul class="nav">
+        <li class="nav__item is-active" data-nav="dashboard">
+          <span class="nav__ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>Dashboard
+        </li>
+        <li class="nav__item" data-nav="profiles">
+          <span class="nav__ico"><svg viewBox="0 0 24 24"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span>Profiles
+        </li>
+        <li class="nav__item" data-nav="split">
+          <span class="nav__ico"><svg viewBox="0 0 24 24"><path d="M4 12h6"/><path d="M10 12l8-6"/><path d="M10 12l8 6"/><path d="M14 6h4V10"/><path d="M14 18h4v-4"/></svg></span>Routing
+        </li>
+        <li class="nav__item" data-nav="logs">
+          <span class="nav__ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg></span>Logs
+        </li>
+        <li class="nav__item" data-nav="settings">
+          <span class="nav__ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Settings
+        </li>
+          <li class="nav__item" data-nav="help"><span class="nav__ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4"/><path d="M12 16h.01"/></svg></span>Help</li>
+        </ul>
+
+      <div class="rail__status">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Disconnected</span>
+      </div>
+    </nav>
+
+    <!-- RIGHT SIDE: topbar + pages -->
+    <div class="content">
+      <header class="topbar">
+        <div class="topbar__title" id="pageTitle">Dashboard</div>
+        <div class="topbar__drag"></div>
+        <div class="winctl">
+          <button class="wbtn" id="winMin" title="Minimize"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+          <button class="wbtn" id="winMax" title="Maximize"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+          <button class="wbtn wbtn--close" id="winClose" title="Close to tray"><svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+        </div>
+      </header>
+
+      <div class="banner" id="elevateBanner" hidden>
+        <span>Administrator rights are required to establish tunnels.</span>
+        <button id="elevateBtn" class="btn btn--mini">Relaunch elevated</button>
+        <button id="elevateDismiss" class="btn btn--mini btn--ghost">Dismiss</button>
+      </div>
+
+      <main class="pages">
+
+        <!-- ============ DASHBOARD ============ -->
+        <section class="page is-active" data-page="dashboard">
+          <div class="connection-toolbar">
+ <div><label for="quickProfile">Connection</label><select id="quickProfile" aria-label="Connection profile"></select></div>
+ <div><label for="connectionMode">Traffic mode</label><select id="connectionMode"><option value="native" disabled>Native VPN</option><option value="proxy">System proxy</option><option value="tun">Full TUN</option><option value="manual">Local proxy only</option></select></div>
+ </div><p id="modeHint" class="hint mode-hint"></p><div class="hero">
+            <div class="hero__main">
+              <button class="powerbtn" id="powerBtn" data-state="disconnected">
+                <span class="powerbtn__ring"></span>
+                <span class="powerbtn__glyph"><svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></span>
+                <span class="powerbtn__label" id="powerLabel">Connect</span>
+              </button>
+              <div class="hero__state">
+                <div class="hero__eyebrow" id="heroEyebrow">Not connected</div>
+                <h1 class="hero__title" id="heroTitle">Offline</h1>
+                <p class="hero__sub" id="heroSub">Choose a profile to secure your connection.</p>
+              </div>
+            </div>
+
+            <aside class="hero__side">
+              <dl class="meta">
+                <div class="meta__row"><dt>Profile</dt><dd id="acName">—</dd></div>
+                <div class="meta__row"><dt>Protocol</dt><dd id="acProto">—</dd></div>
+                <div class="meta__row"><dt>Endpoint</dt><dd id="acEndpoint">—</dd></div>
+              </dl>
+              <div class="stats">
+                <div class="stat">
+                  <span class="stat__label">Download</span>
+                  <span class="stat__value" id="meterRx">—</span>
+                </div>
+                <div class="stat">
+                  <span class="stat__label">Upload</span>
+                  <span class="stat__value" id="meterTx">—</span>
+                </div>
+                <div class="stat">
+                  <span class="stat__label">Uptime</span>
+                  <span class="stat__value" id="acUptime">00:00:00</span>
+                </div>
+                <div class="stat"><span class="stat__label">Ping · HTTPS RTT <button id="pingRefresh" class="ping-refresh" aria-label="Refresh ping" title="Measure again" disabled>↻</button></span><span class="stat__value" id="meterPing" title="Connect to measure HTTPS latency.">—</span></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============ PROFILES ============ -->
+        <section class="page" data-page="profiles">
+          <div class="page__bar">
+            <input type="text" id="search" class="search-input" placeholder="Filter profiles…" autocomplete="off" />
+            <button class="btn" id="importFile">Import file</button>
+            <button class="btn" id="addManual">Paste config</button>
+            <button class="btn btn--ghost" id="addSubscription">Add subscription</button>
+          </div>
+          <form id="subscriptionForm" class="subscription-form" hidden>
+            <h2>Add a subscription</h2>
+            <div class="field"><label for="subscriptionName">Name</label><input id="subscriptionName" maxlength="100" placeholder="My servers"></div>
+            <div class="field"><label for="subscriptionUrl">Subscription URL</label><input id="subscriptionUrl" type="url" required placeholder="https://provider.example/sub/…" autocomplete="off" spellcheck="false"><p class="hint">V2Ray / v2rayN share-link lists, plain text or Base64. Clash YAML and sing-box JSON feeds are not supported yet.</p></div>
+            <div class="field"><label for="subscriptionInterval">Refresh</label><select id="subscriptionInterval"><option value="12">Every 12 hours</option><option value="4">Every 4 hours</option><option value="24">Every day</option><option value="0">Manually</option></select></div>
+            <p id="subscriptionError" class="form-error" role="alert"></p>
+            <div class="route-actions"><button class="btn" type="submit" id="subscriptionSave">Add subscription</button><button class="btn btn--ghost" type="button" id="subscriptionCancel">Cancel</button></div>
+          </form>
+          <div id="subscriptionList" class="subscription-list"></div>
+          <div class="profiles-tools"><button class="btn btn--ghost" id="openProfilesFolder">Open config folder</button></div>
+          <div class="profile-filter" id="profileGroupRow" hidden><label for="profileGroup">Show</label><select id="profileGroup"><option value="all">All profiles</option><option value="manual">Imported manually</option></select></div>
+          <div class="profiles-grid" id="profileList"></div>
+          <div class="empty" id="profilesEmpty">
+            <img class="empty__mark" src="assets/mark.png" alt="" />
+            <p>No profiles yet</p>
+            <p class="muted">Import a .conf / .ovpn file, paste a config, or add a vmess:// vless:// ss:// trojan:// link.</p>
+          </div>
+        </section>
+
+        <!-- ============ SPLIT TUNNEL ============ -->
+        <section class="page" data-page="split">
+          <div class="form">
+            <div class="field">
+              <label>Routing mode</label>
+              <div class="seg seg--full" id="splitMode">
+                <button data-mode="off" class="is-active">Off</button>
+                <button data-mode="exclude">Exclude</button>
+                <button data-mode="include">Include</button>
+                <button data-mode="advanced">Advanced</button>
+              </div>
+              <p class="hint" id="splitHint">All traffic goes through the VPN.</p>
+            </div>
+
+            <div class="field" id="basicNetworks">
+              <label>Networks</label>
+              <div class="inline">
+                <input type="text" id="ipInput" placeholder="192.168.1.0/24  or  1.1.1.1" />
+                <button class="btn" id="ipAdd">Add</button>
+              </div>
+              <ul class="chiplist" id="ipList"></ul>
+            </div>
+
+            <div id="advancedRouting" hidden>
+              <div class="field"><label for="routeFinal">Unmatched traffic</label><select id="routeFinal"><option value="proxy">Through VPN</option><option value="direct">Direct</option><option value="block">Block</option></select></div>
+              <div class="route-heading"><h2>Rules</h2><button class="btn btn--ghost" id="routeLan">Add local network bypass</button></div>
+              <p class="hint">First matching rule wins. Multiple values in a rule match any value. Changes apply after reconnecting.</p>
+              <ol id="routeRules" class="route-rules"></ol>
+              <div class="route-editor">
+                <h3 id="routeEditorTitle">Add a rule</h3>
+                <div class="settings-pair"><div class="field"><label for="routeType">Match</label><select id="routeType"><option value="domain_suffix">Domain and subdomains</option><option value="domain">Exact domain</option><option value="domain_keyword">Domain contains</option><option value="ip_cidr">IP / network (IPv4 or IPv6)</option><option value="process_name">Process name</option><option value="process_path">Process path</option><option value="port">Destination port</option><option value="network">TCP / UDP</option><option value="private">Local / private networks</option></select></div><div class="field"><label for="routeAction">Action</label><select id="routeAction"><option value="proxy">Through VPN</option><option value="direct">Direct</option><option value="block">Block</option></select></div></div>
+                <div class="field" id="routeValueField"><label for="routeValue">Values, one per line</label><textarea id="routeValue" rows="3" placeholder="example.com"></textarea><button class="btn btn--ghost" id="appPick" hidden>Choose executable</button></div>
+                <div class="field"><label for="routeNetwork">Transport</label><select id="routeNetwork"><option value="any">Any</option><option value="tcp">TCP only</option><option value="udp">UDP only</option></select></div>
+                <p class="form-error" id="routeError" role="alert"></p><div class="route-actions"><button class="btn" id="routeSave">Add rule</button><button class="btn btn--ghost" id="routeCancel" hidden>Cancel edit</button></div>
+              </div>
+              <p class="note">Advanced rules work with all proxy profiles. Application rules require Full TUN. DNS uses the proxy; rules control destination traffic. Native WireGuard/OpenVPN use the basic modes above.</p>
+            </div>
+
+            <p class="note" id="basicRoutingNote">Include and exclude work with all proxy profiles in Full TUN, System proxy and Local proxy modes. Proxy modes affect only apps that use the proxy. WireGuard supports both modes; OpenVPN supports exclude only. Rules accept IPv4 addresses and networks. Reconnect to apply changes.</p>
+          </div>
+        </section>
+
+        <!-- ============ LOGS ============ -->
+        <section class="page" data-page="logs">
+          <div class="page__bar">
+            <span class="muted">Live connection log</span>
+            <button class="btn btn--mini btn--ghost" id="logClear">Clear</button>
+          </div>
+          <div class="log" id="log"></div>
+        </section>
+
+        <!-- ============ SETTINGS ============ -->
+        <section class="page" data-page="settings">
+          <div class="form form--wide settings-form">
+ <h2>Appearance</h2>
+ <div class="field"><label for="theme">Theme</label><select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">Follow Windows</option></select></div>
+ <div class="field"><label for="opacity">Window opacity <span id="opacityVal">100</span>%</label><input type="range" id="opacity" min="55" max="100" value="100"></div>
+ <h2>Startup and window</h2><div class="set-rows">
+ <div class="set-row"><div><div class="set-row__t">Launch with Windows</div><div class="set-row__d">Starts Latch when you sign in. Keep the portable executable in a permanent location.</div></div><button class="switch" id="autoStart" data-on="false" role="switch" aria-checked="false" aria-label="Launch with Windows"></button></div>
+ <div class="set-row"><div><div class="set-row__t">Start in the tray</div><div class="set-row__d">Opens quietly in the notification area.</div></div><button class="switch" id="startMinimized" data-on="false" role="switch" aria-checked="false" aria-label="Start in the tray"></button></div>
+ <div class="set-row"><div><div class="set-row__t">Close to tray</div><div class="set-row__d">Keep the connection running when you close the window. Quit is available in the tray menu.</div></div><button class="switch" id="closeToTray" data-on="false" role="switch" aria-checked="false" aria-label="Close to tray"></button></div>
+ </div>
+ <h2>Automatic connection</h2>
+ <div class="field"><label for="startupProfileId">Profile to connect</label><select id="startupProfileId"><option value="">Choose a profile</option></select></div>
+ <div class="set-rows"><div class="set-row"><div><div class="set-row__t">Connect on startup</div><div class="set-row__d">Uses the selected traffic mode. Full TUN needs administrator rights or a configured Windows service.</div></div><button class="switch" id="autoConnect" data-on="false" role="switch" aria-checked="false" aria-label="Connect on startup"></button></div>
+ <div class="set-row"><div><div class="set-row__t">Reconnect after a drop</div><div class="set-row__d">Retry with increasing delays. Clicking Disconnect cancels pending attempts.</div></div><button class="switch" id="autoReconnect" data-on="false" role="switch" aria-checked="false" aria-label="Reconnect after a drop"></button></div></div>
+ <div class="settings-pair"><div class="field"><label for="retryDelay">Initial delay, seconds</label><input id="retryDelay" type="number" min="3" max="120"></div><div class="field"><label for="retryLimit">Maximum attempts</label><input id="retryLimit" type="number" min="1" max="20"></div></div>
+ <h2>Proxy and connection check</h2>
+ <div class="field"><label for="localPort">Local HTTP / SOCKS port</label><input id="localPort" type="number" min="1024" max="65535"><p class="hint">Listens on 127.0.0.1 only. Other devices cannot use this proxy.</p></div>
+ <div class="field"><label for="testUrl">HTTPS check URL</label><input id="testUrl" type="url" placeholder="https://cp.cloudflare.com/generate_204"><p class="hint">A successful request through your server is required before Latch changes Windows network settings.</p></div>
+ <h2>Full TUN compatibility</h2>
+ <div class="field"><label for="tunStack">Network stack</label><select id="tunStack"><option value="gvisor">gVisor · Windows compatibility</option><option value="mixed">Mixed</option><option value="system">System</option></select><p class="hint">Start with gVisor if the tunnel connects but apps cannot reach the internet.</p></div>
+ <div class="field"><label for="tunMtu">Tunnel MTU</label><input id="tunMtu" type="number" min="1280" max="9000"><p class="hint">1400 is the compatibility default. Reconnect after changing these settings.</p></div>
+ <div class="set-rows"><div class="set-row"><div><div class="set-row__t">Carry IPv6 through the tunnel</div><div class="set-row__d">Enable only if your server supports IPv6 destinations. Otherwise DNS uses IPv4 and IPv6 traffic is rejected so apps can fall back without bypassing the VPN.</div></div><button class="switch" id="tunIPv6" data-on="false" role="switch" aria-checked="false" aria-label="Carry IPv6 through the tunnel"></button></div></div>
+ <h2>Windows service</h2><p class="hint">Optional full TUN service. Installation and configuration require administrator rights. The connection can continue without the Latch window.</p>
+ <div class="service-actions"><span id="serviceStatus" role="status">Checking service…</span><button class="btn btn--ghost" id="serviceRefresh">Refresh</button><button class="btn" id="serviceInstall">Install</button><button class="btn btn--ghost" id="serviceStop">Stop</button><button class="btn btn--ghost" id="serviceRemove">Remove</button></div>
+ <div class="set-rows"><div class="set-row"><div><div class="set-row__t">Run TUN as a Windows service</div><div class="set-row__d">Uses the installed service for proxy profiles. Select Full TUN on the connection page.</div></div><button class="switch" id="serviceMode" data-on="false" role="switch" aria-checked="false" aria-label="Run TUN as a Windows service"></button></div>
+ <div class="set-row"><div><div class="set-row__t">Keep service running after Quit</div><div class="set-row__d">Only affects service connections. Disconnect always stops the connection.</div></div><button class="switch" id="keepServiceRunning" data-on="false" role="switch" aria-checked="false" aria-label="Keep service running after Quit"></button></div>
+ <div class="set-row"><div><div class="set-row__t">Start service with Windows</div><div class="set-row__d">Starts the last successfully configured service connection before sign-in. Connect in service mode once to configure it.</div></div><button class="switch" id="serviceAutoStart" data-on="false" role="switch" aria-checked="false" aria-label="Start service with Windows"></button></div></div>
+ <p class="note">Full TUN captures IPv4, IPv6 and DNS. IPv6 destinations are rejected unless enabled above. A separate kill switch is not implemented: traffic can return to the normal connection if the engine stops.</p>
+ <h2>Connection engines</h2><div class="protogrid" id="protogrid"></div>
+ <div class="about"><p class="muted" id="versionLabel">Latch</p></div>
+ </div>
+        </section>
+
+        <section class="page" data-page="help">
+          <div class="help-content">
+            <h1>A connection that fits your apps</h1><p class="hint">Choose a profile on Dashboard, select a traffic mode, then Connect. Connection errors appear in Logs.</p>
+            <h2>Choose a traffic mode</h2>
+            <dl class="help-modes"><div><dt>System proxy</dt><dd>For browsers and apps that follow Windows proxy settings. Apps that ignore the proxy keep their normal connection.</dd></div><div><dt>Full TUN</dt><dd>Captures device traffic and DNS. Uses gVisor and MTU 1400 by default. IPv6 traffic is rejected unless enabled in Settings. Requires administrator rights. Disconnect another VPN before starting.</dd></div><div><dt>Local proxy</dt><dd>Configure an app to use HTTP or SOCKS at 127.0.0.1 and the port in Settings. Windows proxy settings stay unchanged.</dd></div><div><dt>Native VPN</dt><dd>WireGuard and OpenVPN use their own tunnel engines and require administrator rights.</dd></div></dl>
+            <h2>Route selected networks</h2><p>In Routing, Exclude sends listed networks directly; Include sends only listed networks through the selected connection. For example, exclude 192.168.1.0/24 to reach a local network. Reconnect after editing. Both modes work with proxy profiles and WireGuard; OpenVPN supports Exclude.</p><p>In proxy modes, rules apply only to traffic received by Latch. DNS lookups for proxy rules use the proxy. Advanced mode adds ordered rules for domains, IPv4/IPv6 networks, processes, destination ports and TCP/UDP. Choose Through VPN, Direct or Block for each rule and for unmatched traffic. Application rules require Full TUN. Use the arrows to reorder rules; the first match wins. Disabled rules are skipped.</p>
+            <h2>Understand ping</h2><p>Ping · HTTPS RTT measures the time from sending an HTTPS HEAD request to receiving response headers, after the TLS connection is ready. Hover over the value to see total time including proxy and TLS connection setup. This is an HTTP response round trip, not ICMP ping. It refreshes every 10 seconds in Full TUN and every 30 seconds in proxy modes; use ↻ to check again. Routing rules apply, so an excluded check destination measures the direct path. In ordinary Full TUN with basic routing, repeated failures against both check sites stop the tunnel to restore connectivity. Advanced routing does not trigger this rollback.</p>
+            <h2>Edit and export profiles</h2><p>Use Edit in Profiles to rename a profile or change its configuration. Disconnect an active manual profile before editing. Edits to subscription profiles are saved as a separate manual copy. The ••• menu exports the original configuration to a file, copies it to the clipboard, duplicates a profile or deletes it. Open config folder shows local files; these files contain your connection keys.</p>
+            <h2>Add a subscription</h2><p>Open Profiles → Add subscription and paste a provider link in V2Ray / v2rayN format. Plain-text and Base64 lists of share links are supported. Refresh manually or every 4, 12 or 24 hours while Latch runs. A failed refresh keeps the previous servers. The active connection is preserved if its server disappears from the feed; a later refresh removes it after disconnecting. Clash YAML and sing-box JSON feeds are not supported.</p>
+            <h2>Read traffic counters</h2><p>Download and Upload show traffic per second handled by Latch. Hover over either value for the total during this connection, including connection checks and traffic sent directly by routing rules. Native OpenVPN does not report these counters. A reattached Windows service needs readable administrator session metadata to show totals.</p>
+            <h2>Start automatically</h2><p>In Settings, enable Launch with Windows, choose a startup profile, then enable Connect on startup. Keep the portable executable in a permanent folder. Start in the tray keeps the window out of the way.</p>
+            <h2>Keep a connection as a service</h2><p>Run Latch as administrator, install the Windows service in Settings, then enable Run TUN as a Windows service and select Full TUN. Connect once successfully before enabling Start service with Windows. Keep service running after Quit leaves it connected; Disconnect always stops it.</p>
+            <h2>If a connection fails</h2><p>Check the first error in Logs, the server address and your internet connection. If another VPN or system proxy is reported, disconnect it first. Full TUN needs administrator rights. An HTTPS failure can also mean the check URL is unavailable; you can change it in Settings while disconnected.</p><p>Full TUN has no separate kill switch: normal internet access can resume if the engine stops. Download and Upload show a dash when the engine does not report traffic totals.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Paste-config modal -->
+  <div class="modal" id="pasteModal" hidden>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
+      <h3 id="pasteTitle">Add a connection</h3>
+      <p id="pasteNote" class="hint" hidden>Subscription edits are saved as a separate manual profile, so a refresh cannot overwrite them.</p>
+      <label for="pasteName">Profile name (optional)</label><input type="text" id="pasteName" placeholder="Profile name" />
+      <label for="pasteText">Configuration or share link</label><textarea id="pasteText" placeholder="Paste a WireGuard / OpenVPN config, or a vmess:// vless:// ss:// trojan:// link…"></textarea>
+      <p id="pasteError" class="form-error" role="alert"></p><div class="modal__actions">
+        <button class="btn btn--ghost" id="pasteCancel">Cancel</button>
+        <button class="btn" id="pasteSave">Save profile</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="notice" class="notice" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

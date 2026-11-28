@@ -1,0 +1,78 @@
+{
+  "name": "latch",
+  "version": "1.5.0",
+  "description": "Desktop VPN and system proxy client",
+  "main": "electron/main.js",
+  "author": "spinning-ages",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/spinning-ages/LatchClient.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node --test test.cjs modes.test.cjs",
+    "build": "electron-builder --win --x64",
+    "postinstall": "node node_modules/electron/install.js"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.latch.client",
+    "productName": "Latch",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "package.json",
+      "README.md",
+      "THIRD_PARTY.md",
+      "LICENSE"
+    ],
+    "extraResources": [
+      {
+        "from": "bin",
+        "to": "bin",
+        "filter": [
+          "wireguard.exe",
+          "wg.exe",
+          "wintun.dll",
+          "tunnel.dll",
+          "openvpn/**/*",
+          "sing-box/**/*",
+          "winsw/**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "renderer/assets/app.ico",
+      "signExecutable": false
+    },
+    "portable": {
+      "artifactName": "Latch-${version}-Windows-Portable.exe"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Latch-Setup-${version}.exe",
+      "installerIcon": "renderer/assets/app.ico",
+      "uninstallerIcon": "renderer/assets/app.ico",
+      "uninstallDisplayName": "Latch",
+      "include": "build/installer.nsh"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Bundled runtime engines (third-party binaries, distributed with releases)
+bin/
+downloads/
+
+# Generated QA artifacts and logs
+qa/
+*.log
+
+# Local tooling
+.claude/
+.DS_Store
+Thumbs.db

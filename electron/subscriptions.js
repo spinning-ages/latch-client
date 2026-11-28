@@ -1,0 +1,44 @@
+'use strict';
+const crypto=require('crypto');
+const parser=require('./vpn/configParser');
+function validateUrl(value){
+  let url;try{url=new URL(String(value).trim());}catch{throw new Error('Enter a valid subscription URL.');}
+  if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw new Error('Use an HTTP or HTTPS subscription link without a username or password.');
+  if(url.href.length>8192)throw new Error('Subscription URL is too long.');
+  return url.href;
+}
+function parseFeed(text){
+  let content=String(text).replace(/^\uFEFF/,'').trim();
+  if(!content.includes('://')&&/^[A-Za-z0-9+/_=\s-]+$/.test(content))content=Buffer.from(content.replace(/\s/g,''),'base64').toString('utf8');
+  const entries=[],seen=new Set();let skipped=0;
+  for(const line of content.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'))){
+    if(entries.length>=500)throw new Error('A subscription can contain at most 500 servers.');
+    try{
+      const parsed=parser.parseUri(line);
+      if(parsed.protocol==='unknown')throw new Error('Unsupported protocol');
+      require('./vpn/singbox').toOutbound(line);
+      const key=crypto.createHash('sha256').update(line.split('#')[0]).digest('hex');
+      if(seen.has(key))continue;seen.add(key);
+      entries.push({...parsed,raw:line,key,name:parsed.name||parsed.server||'Server'});
+    }catch{skipped++;}
+  }
+  if(!entries.length)throw new Error('No supported servers found. Use a V2Ray/v2rayN subscription containing share links, as plain text or Base64. Clash YAML and sing-box JSON subscriptions are not supported.');
+  return {entries,skipped};
+}
+async function download(url,fetcher=fetch){
+  validateUrl(url);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    const response=await fetcher(url,{signal:controller.signal,headers:{'User-Agent':'Latch/1.4','Accept':'text/plain, */*'},redirect:'follow'});
+    if(!response.ok)throw new Error('Subscription server returned HTTP '+response.status+'.');
+    const reader=response.body.getReader(),chunks=[];let bytes=0;
+    while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>2*1024*1024){await reader.cancel();throw new Error('Subscription exceeds the 2 MB limit.');}chunks.push(Buffer.from(value));}
+    const parsed=parseFeed(Buffer.concat(chunks).toString('utf8')),userInfo={};
+    for(const item of (response.headers.get('subscription-userinfo')||'').split(';')){const [key,value]=item.trim().split('=');if(['upload','download','total','expire'].includes(key)&&/^\d+$/.test(value||'')){const n=Number(value);if(Number.isSafeInteger(n))userInfo[key]=n;}}
+    return {...parsed,userInfo};
+  }catch(e){
+    if(e.message?.startsWith('Subscription ')||e.message?.startsWith('No supported ')||e.message?.startsWith('A subscription '))throw e;
+    throw new Error('Could not download the subscription. Check the URL and your connection; existing servers were kept.');
+  }finally{clearTimeout(timer);}
+}
+module.exports={validateUrl,parseFeed,download};
