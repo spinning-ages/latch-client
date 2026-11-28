@@ -282,6 +282,12 @@ impl VpnManager {
         settings: Settings,
         split: SplitTunnel,
     ) -> Result<ActiveInfo, String> {
+        if !port_available(settings.local_port) {
+            return Err(format!(
+                "Local proxy port {} is already in use. Close the application using it or choose another port in Settings before connecting.",
+                settings.local_port
+            ));
+        }
         let mut outbound = singbox::to_outbound(raw)?;
         let pins = crate::certificate::parse_pins(raw)?;
         if !pins.is_empty() {
@@ -685,6 +691,15 @@ where
     });
 }
 
+fn port_available(port: u16) -> bool {
+    std::net::TcpListener::bind(("127.0.0.1", port))
+        .map(|listener| {
+            drop(listener);
+            true
+        })
+        .unwrap_or(false)
+}
+
 async fn wait_for_port(port: u16, attempts: usize) -> Result<(), String> {
     for _ in 0..attempts {
         if tokio::net::TcpStream::connect(("127.0.0.1", port))
@@ -703,4 +718,18 @@ fn now_ms() -> u64 {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|duration| duration.as_millis() as u64)
         .unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn port_check_detects_a_bound_port() {
+        let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        assert!(!port_available(port));
+        drop(listener);
+        assert!(port_available(port));
+    }
 }
