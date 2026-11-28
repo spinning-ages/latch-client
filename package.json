@@ -14,9 +14,13 @@
     "dev": "electron . --dev",
     "test": "node --test test.cjs modes.test.cjs",
     "build": "electron-builder --win --x64",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
     "postinstall": "node node_modules/electron/install.js"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.12.6",
     "electron": "^45.0.0",
     "electron-builder": "^26.18.0"
   },

@@ -11,7 +11,7 @@
 
     <!-- LEFT NAV RAIL -->
     <nav class="rail">
-      <div class="rail__brand">
+      <div class="rail__brand" data-tauri-drag-region>
         <img class="rail__word" src="assets/wordmark.png" alt="LATCH" draggable="false" />
       </div>
 
@@ -44,7 +44,7 @@
     <div class="content">
       <header class="topbar">
         <div class="topbar__title" id="pageTitle">Dashboard</div>
-        <div class="topbar__drag"></div>
+        <div class="topbar__drag" data-tauri-drag-region></div>
         <div class="winctl">
           <button class="wbtn" id="winMin" title="Minimize"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
           <button class="wbtn" id="winMax" title="Maximize"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
@@ -250,6 +250,7 @@
   </div>
 
   <div id="notice" class="notice" role="status" hidden></div>
+  <script src="tauri-api.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
