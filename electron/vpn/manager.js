@@ -7,6 +7,7 @@ const { SingBoxBackend } = require('./singbox');
 const { HysteriaBackend, TuicBackend } = require('./proxyCore');
 const { PROTOCOLS } = require('./configParser');
 const split = require('./splitTunnel');
+const { portAvailable } = require('./runtime');
 
 // Orchestrates VPN connections across protocol backends and applies split
 // tunneling. Emits: 'state', 'log', 'stats'.
@@ -131,6 +132,9 @@ class VpnManager extends EventEmitter {
 
       await this.preflight({ mode, native });
       if (generation !== this.generation) return null;
+      if (mode !== 'native' && !(await portAvailable(settings.localPort))) {
+        throw new Error(`Local proxy port ${settings.localPort} is already in use. Close the application using it or choose another port in Settings before connecting.`);
+      }
       if (settings.serviceMode && (native || mode !== 'tun')) throw new Error('Windows service mode requires a proxy profile and Full TUN.');
       const gateway = native && splitTunnel?.mode === 'exclude' ? await split.getDefaultGateway() : null;
       if (generation !== this.generation) return null;

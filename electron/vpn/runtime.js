@@ -17,6 +17,17 @@ async function waitForPort(port, alive, timeout = 10000) {
   throw new Error('The connection engine did not open its local proxy port.');
 }
 
+async function portAvailable(port) {
+  return new Promise((resolve) => {
+    const server = net.createServer();
+    server.unref();
+    server.once('error', () => resolve(false));
+    server.listen({ host: '127.0.0.1', port }, () => {
+      server.close(() => resolve(true));
+    });
+  });
+}
+
 async function stopProcess(proc) {
   if (!proc || !proc.pid || proc.exitCode !== null || proc.signalCode !== null) return;
   await new Promise((resolve, reject) => {
@@ -26,4 +37,4 @@ async function stopProcess(proc) {
     proc.kill();
   });
 }
-module.exports = { waitForPort, stopProcess };
+module.exports = { waitForPort, stopProcess, portAvailable };
