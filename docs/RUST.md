@@ -1,8 +1,9 @@
 # Rust / Tauri shell
 
-This branch replaces the Electron main process with a Rust shell built on
+The 2.x line replaces the Electron main process with a Rust shell built on
 Tauri 2. The existing `renderer/` interface is reused; only the privileged
-backend and IPC bridge are new.
+backend and IPC bridge are new. See [VERSIONS.md](VERSIONS.md) for the legacy
+1.x line.
 
 ## Status
 
@@ -32,7 +33,7 @@ different mode.
 
 ```sh
 npm install
-npx tauri dev
+npm run dev
 ```
 
 Rust-only checks:
@@ -49,7 +50,7 @@ the bundled resources in a release build. `bin/` is not tracked in git; see
 ## Build
 
 ```sh
-npx tauri build
+npm run build
 ```
 
 The Tauri bundle uses NSIS and the current `renderer/` directory.

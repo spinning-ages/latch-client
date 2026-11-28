@@ -1,8 +1,7 @@
 {
   "name": "latch",
-  "version": "1.5.0",
-  "description": "Desktop VPN and system proxy client",
-  "main": "electron/main.js",
+  "version": "2.0.0-alpha.1",
+  "description": "Windows VPN and proxy client",
   "author": "spinning-ages",
   "license": "MIT",
   "repository": {
@@ -10,73 +9,12 @@
     "url": "https://github.com/spinning-ages/latch-client.git"
   },
   "scripts": {
-    "start": "electron .",
-    "dev": "electron . --dev",
-    "test": "node --test test.cjs modes.test.cjs",
-    "build": "electron-builder --win --x64",
     "tauri": "tauri",
-    "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build",
-    "postinstall": "node node_modules/electron/install.js"
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.12.6",
-    "electron": "^45.0.0",
-    "electron-builder": "^26.18.0"
-  },
-  "build": {
-    "appId": "com.latch.client",
-    "productName": "Latch",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "electron/**/*",
-      "renderer/**/*",
-      "package.json",
-      "README.md",
-      "THIRD_PARTY.md",
-      "LICENSE"
-    ],
-    "extraResources": [
-      {
-        "from": "bin",
-        "to": "bin",
-        "filter": [
-          "wireguard.exe",
-          "wg.exe",
-          "wintun.dll",
-          "tunnel.dll",
-          "openvpn/**/*",
-          "sing-box/**/*",
-          "winsw/**/*"
-        ]
-      }
-    ],
-    "win": {
-      "target": [
-        "portable",
-        "nsis"
-      ],
-      "icon": "renderer/assets/app.ico",
-      "signExecutable": false
-    },
-    "portable": {
-      "artifactName": "Latch-${version}-Windows-Portable.exe"
-    },
-    "electronDist": "node_modules/electron/dist",
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "deleteAppDataOnUninstall": false,
-      "artifactName": "Latch-Setup-${version}.exe",
-      "installerIcon": "renderer/assets/app.ico",
-      "uninstallerIcon": "renderer/assets/app.ico",
-      "uninstallDisplayName": "Latch",
-      "include": "build/installer.nsh"
-    }
+    "@tauri-apps/cli": "^2.12.6"
   }
 }

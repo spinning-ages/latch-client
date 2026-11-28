@@ -1,6 +1,7 @@
 # Dependencies and build output
 node_modules/
 dist/
+src-tauri/target/
 
 # Bundled runtime engines (third-party binaries, distributed with releases)
 bin/
