@@ -39,7 +39,7 @@ Latch is a desktop control surface for VPN and proxy configurations you already 
 
 ### Installer (recommended)
 
-1. Download **[Latch-Setup-1.5.2-x64.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-Setup-1.5.2-x64.exe)**.
+1. Download **[Latch-Setup-1.5.2-x64.exe](https://github.com/spinning-ages/latch-client/releases/download/v1.5.2/Latch-Setup-1.5.2-x64.exe)**.
 2. Run the installer and choose a destination folder.
 3. Launch Latch from the Start menu or desktop shortcut.
 
@@ -47,7 +47,7 @@ The build is not code-signed. If Windows SmartScreen shows a warning, open **Mor
 
 ### Portable
 
-Download **[Latch-1.5.2-Windows-x64-Portable.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-1.5.2-Windows-x64-Portable.exe)** and run it from a permanent folder. No installation is required. Keep the file in the same location if you enable launch at sign-in.
+Download **[Latch-1.5.2-Windows-x64-Portable.exe](https://github.com/spinning-ages/latch-client/releases/download/v1.5.2/Latch-1.5.2-Windows-x64-Portable.exe)** and run it from a permanent folder. No installation is required. Keep the file in the same location if you enable launch at sign-in.
 
 ### Requirements
 
@@ -55,7 +55,7 @@ Download **[Latch-1.5.2-Windows-x64-Portable.exe](https://github.com/spinning-ag
 - Administrator rights for **Full TUN**, native **WireGuard**, native **OpenVPN**, and the optional Windows service.
 - No separate engine installation: official builds bundle sing-box, OpenVPN, WireGuard and WinSW.
 
-Verify a download against **[SHA256SUMS.txt](https://github.com/spinning-ages/latch-client/releases/latest/download/SHA256SUMS.txt)** if you want to check integrity.
+Verify a download against **[SHA256SUMS.txt](https://github.com/spinning-ages/latch-client/releases/download/v1.5.2/SHA256SUMS.txt)** if you want to check integrity.
 
 ## Quick start
 
