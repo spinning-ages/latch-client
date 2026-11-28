@@ -2,6 +2,8 @@
   <img src="docs/brand/banner.png" alt="Latch" width="720">
 </p>
 
+<h1 align="center">Latch 1.5.1 Legacy</h1>
+
 <p align="center">
   <strong>A quiet Windows VPN and proxy client for the servers you already use.</strong><br>
   System proxy · Full TUN · Local proxy · WireGuard · OpenVPN
@@ -9,8 +11,8 @@
 
 <p align="center">
   <a href="https://spinning-ages.com"><img alt="Website" src="https://img.shields.io/badge/website-spinning--ages.com-2f7d5b?style=flat-square"></a>
-  <img alt="Version 1.5.0" src="https://img.shields.io/badge/version-1.5.0-1f6feb?style=flat-square">
-  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-555?style=flat-square">
+  <img alt="Version 1.5.1" src="https://img.shields.io/badge/version-1.5.1--legacy-1f6feb?style=flat-square">
+  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%207-11%20x86%2Fx64-555?style=flat-square">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555?style=flat-square"></a>
 </p>
 
@@ -25,6 +27,8 @@
 
 ---
 
+> **Version lines.** `1.5.1 Legacy` is the compatibility build for Windows 7/8/8.1 and 32-bit Windows. For Windows 10/11 x64 on the current Electron line use [`1.5.2 Legacy`](https://github.com/spinning-ages/latch-client/releases/tag/v1.5.2). The Rust/Tauri build is `2.0.0`.
+
 Latch is a desktop control surface for VPN and proxy configurations you already own. Import a profile, choose how traffic should be routed, and connect. It does not sell subscriptions, create accounts, or require a Latch server.
 
 | Dark | Light |
@@ -35,7 +39,9 @@ Latch is a desktop control surface for VPN and proxy configurations you already 
 
 ### Installer (recommended)
 
-1. Download **[Latch-Setup-1.5.0.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-Setup-1.5.0.exe)**.
+1. Download the build for your system:
+   - **[Latch-Setup-1.5.1-x64.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-Setup-1.5.1-x64.exe)** for 64-bit Windows.
+   - **[Latch-Setup-1.5.1-x86.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-Setup-1.5.1-x86.exe)** for 32-bit Windows.
 2. Run the installer and choose a destination folder.
 3. Launch Latch from the Start menu or desktop shortcut.
 
@@ -43,13 +49,17 @@ The build is not code-signed. If Windows SmartScreen shows a warning, open **Mor
 
 ### Portable
 
-Download **[Latch-1.5.0-Windows-Portable.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-1.5.0-Windows-Portable.exe)** and run it from a permanent folder. No installation is required. Keep the file in the same location if you enable launch at sign-in.
+- **[Latch-1.5.1-Windows-x64-Portable.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-1.5.1-Windows-x64-Portable.exe)** — 64-bit.
+- **[Latch-1.5.1-Windows-x86-Portable.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-1.5.1-Windows-x86-Portable.exe)** — 32-bit.
+
+Run the file from a permanent folder. No installation is required. Keep it in the same location if you enable launch at sign-in.
 
 ### Requirements
 
-- Windows 10 or Windows 11, x64.
+- Windows 7, 8, 8.1, 10 or 11.
+- x86 (32-bit) or x64 (64-bit).
 - Administrator rights for **Full TUN**, native **WireGuard**, native **OpenVPN**, and the optional Windows service.
-- No separate engine installation: official builds bundle sing-box, OpenVPN, WireGuard and WinSW.
+- The x86 build bundles sing-box for proxy and Full TUN modes. Native WireGuard is not available on 32-bit Windows.
 
 Verify a download against **[SHA256SUMS.txt](https://github.com/spinning-ages/latch-client/releases/latest/download/SHA256SUMS.txt)** if you want to check integrity.
 

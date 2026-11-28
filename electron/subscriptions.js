@@ -25,8 +25,9 @@ function parseFeed(text){
   if(!entries.length)throw new Error('No supported servers found. Use a V2Ray/v2rayN subscription containing share links, as plain text or Base64. Clash YAML and sing-box JSON subscriptions are not supported.');
   return {entries,skipped};
 }
-async function download(url,fetcher=fetch){
+async function download(url,fetcher){
   validateUrl(url);
+  if(typeof fetcher!=='function')return downloadNode(url);
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
     const response=await fetcher(url,{signal:controller.signal,headers:{'User-Agent':'Latch/1.4','Accept':'text/plain, */*'},redirect:'follow'});
@@ -40,5 +41,28 @@ async function download(url,fetcher=fetch){
     if(e.message?.startsWith('Subscription ')||e.message?.startsWith('No supported ')||e.message?.startsWith('A subscription '))throw e;
     throw new Error('Could not download the subscription. Check the URL and your connection; existing servers were kept.');
   }finally{clearTimeout(timer);}
+}
+function downloadNode(url,redirects=0){
+  return new Promise((resolve,reject)=>{
+    if(redirects>5)return reject(new Error('Too many subscription redirects.'));
+    const target=new URL(url),client=target.protocol==='https:'?require('https'):require('http');
+    const req=client.get(target,{headers:{'User-Agent':'Latch/1.5','Accept':'text/plain, */*'},timeout:15000},res=>{
+      if([301,302,303,307,308].includes(res.statusCode)&&res.headers.location){
+        res.resume();return resolve(downloadNode(new URL(res.headers.location,target).href,redirects+1));
+      }
+      if(res.statusCode<200||res.statusCode>=300){res.resume();return reject(new Error('Subscription server returned HTTP '+res.statusCode+'.'));}
+      const chunks=[];let bytes=0,failed=false;
+      res.on('data',chunk=>{if(failed)return;bytes+=chunk.length;if(bytes>2*1024*1024){failed=true;req.destroy();return reject(new Error('Subscription exceeds the 2 MB limit.'));}chunks.push(chunk);});
+      res.on('error',error=>{if(!failed){failed=true;reject(error);}});
+      res.on('end',()=>{if(failed)return;try{
+        const parsed=parseFeed(Buffer.concat(chunks).toString('utf8')),userInfo={};
+        const header=Array.isArray(res.headers['subscription-userinfo'])?res.headers['subscription-userinfo'][0]:(res.headers['subscription-userinfo']||'');
+        for(const item of header.split(';')){const [key,value]=item.trim().split('=');if(['upload','download','total','expire'].includes(key)&&/^\d+$/.test(value||'')){const n=Number(value);if(Number.isSafeInteger(n))userInfo[key]=n;}}
+        resolve({...parsed,userInfo});
+      }catch(error){reject(error);}});
+    });
+    req.on('timeout',()=>req.destroy(new Error('Subscription request timed out.')));
+    req.on('error',()=>{if(redirects===0)reject(new Error('Could not download the subscription. Check the URL and your connection; existing servers were kept.'));else reject(new Error('Could not download the subscription.'));});
+  });
 }
 module.exports={validateUrl,parseFeed,download};

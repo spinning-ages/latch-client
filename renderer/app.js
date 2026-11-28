@@ -235,23 +235,18 @@ function setHero(eyebrow, title, sub) {
 function setVpnState(s, detail) {
   state.vpnState = s;
   $('#pingRefresh').disabled = s !== 'connected';
-  const dot = $('#statusDot');
-  dot.className = 'dot';
   $('#powerBtn').dataset.state = s;
   $('#powerBtn').disabled = s === 'disconnecting';
   renderMode();
 
-  const map = {
-    disconnected: ['Disconnected', '', 'Connect'],
-    connecting: ['Connecting', 'is-connecting', 'Cancel'],
-    connected: ['Connected', 'is-connected', 'Disconnect'],
-    disconnecting: ['Disconnecting', 'is-connecting', 'Wait'],
-    error: ['Connection failed', 'is-error', 'Connect'],
+  const labels = {
+    disconnected: 'Connect',
+    connecting: 'Cancel',
+    connected: 'Disconnect',
+    disconnecting: 'Wait',
+    error: 'Connect',
   };
-  const [t, cls, lbl] = map[s] || map.disconnected;
-  $('#statusText').textContent = t;
-  if (cls) dot.classList.add(cls);
-  $('#powerLabel').textContent = lbl;
+  $('#powerLabel').textContent = labels[s] || labels.disconnected;
 
   const proto = $('#acProto').textContent;
   const endpoint = $('#acEndpoint').textContent;

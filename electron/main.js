@@ -23,7 +23,9 @@ async function refreshSubscription(id){
   const task=(async()=>{
     const sub=store.state.subscriptions.find(s=>s.id===id);if(!sub)throw new Error('Subscription not found.');
     try{
-      const feed=await require('./subscriptions').download(sub.url,require('electron').net.fetch);
+      const net=require('electron').net;
+      const fetcher=typeof net?.fetch==='function'?net.fetch:undefined;
+      const feed=await require('./subscriptions').download(sub.url,fetcher);
       const result=store.syncSubscription(id,feed,vpn.activeInfo()?.profileId);updateTrayMenu();return result;
     }catch(e){store.subscriptionFailed(id,e.message);throw e;}
     finally{broadcast('subscriptions:changed',{});}
