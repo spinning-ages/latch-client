@@ -20,7 +20,7 @@ Latch is a desktop control surface for VPN and proxy configurations you already 
 
 This is the **2.x modern line**: a Rust/Tauri shell with the same interface and engines as the legacy Electron app. The 1.x line remains available for Windows 7/8/8.1 and 32-bit systems; see [Version lines](docs/VERSIONS.md).
 
-> **Status: 2.0.0.** The Rust shell is the current modern line. It includes the optional Windows service, certificate pinning and native split tunneling. Live VPN and service installation tests were not run in the build environment; verify with a test profile first.
+> **Status: development preview.** 2.0.0 is not released. The current public release is `1.5.2 Legacy`. It includes the optional Windows service, certificate pinning and native split tunneling. Live VPN and service installation tests were not run in the build environment; verify with a test profile first.
 
 | Dark | Light |
 |:---:|:---:|
