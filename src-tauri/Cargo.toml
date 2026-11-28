@@ -4,7 +4,7 @@ version = "1.5.0"
 description = "Windows VPN and proxy client"
 authors = ["spinning-ages"]
 license = "MIT"
-repository = "https://github.com/spinning-ages/LatchClient"
+repository = "https://github.com/spinning-ages/latch-client"
 edition = "2024"
 rust-version = "1.90"
 

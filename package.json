@@ -7,7 +7,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/spinning-ages/LatchClient.git"
+    "url": "https://github.com/spinning-ages/latch-client.git"
   },
   "scripts": {
     "start": "electron .",
