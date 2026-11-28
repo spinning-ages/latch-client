@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://spinning-ages.com"><img alt="Website" src="https://img.shields.io/badge/website-spinning--ages.com-2f7d5b?style=flat-square"></a>
-  <img alt="Version 2.0.0-alpha.1" src="https://img.shields.io/badge/version-2.0.0--alpha.1-1f6feb?style=flat-square">
+  <img alt="Version 2.0.0" src="https://img.shields.io/badge/version-2.0.0-1f6feb?style=flat-square">
   <img alt="Windows 10 and 11 x64" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-555?style=flat-square">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555?style=flat-square"></a>
 </p>
@@ -20,7 +20,7 @@ Latch is a desktop control surface for VPN and proxy configurations you already 
 
 This is the **2.x modern line**: a Rust/Tauri shell with the same interface and engines as the legacy Electron app. The 1.x line remains available for Windows 7/8/8.1 and 32-bit systems; see [Version lines](docs/VERSIONS.md).
 
-> **Status: alpha.** The Rust shell works, but the Windows service, certificate pinning and native split tunneling are still being completed. Use the 1.x build if you need the full current feature set.
+> **Status: 2.0.0.** The Rust shell is the current modern line. The Windows service, certificate pinning and native split tunneling are not included yet; use `1.5.2 Legacy` if you need the full Electron feature set.
 
 | Dark | Light |
 |:---:|:---:|

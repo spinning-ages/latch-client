@@ -1,6 +1,6 @@
 {
   "name": "latch",
-  "version": "2.0.0-alpha.1",
+  "version": "2.0.0",
   "description": "Windows VPN and proxy client",
   "author": "spinning-ages",
   "license": "MIT",
