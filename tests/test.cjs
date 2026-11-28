@@ -1,11 +1,11 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('fs'),os=require('os'),path=require('path');
-const {VpnManager}=require('./electron/vpn/manager');
-const parser=require('./electron/vpn/configParser');
-const {buildOutbound}=require('./electron/vpn/xray');
-const Store=require('./electron/store');
-const {prefixToMask}=require('./electron/vpn/splitTunnel');
+const {VpnManager}=require('../electron/vpn/manager');
+const parser=require('../electron/vpn/configParser');
+const {buildOutbound}=require('../electron/vpn/xray');
+const Store=require('../electron/store');
+const {prefixToMask}=require('../electron/vpn/splitTunnel');
 test('URI metadata handles VMess, IPv6 and custom names',()=>{
  const v=Buffer.from(JSON.stringify({add:'vpn.example',port:443,id:'id',ps:'Office'})).toString('base64');
  assert.equal(parser.parseUri('vmess://'+v).name,'Office');

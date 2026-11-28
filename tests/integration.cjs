@@ -1,6 +1,6 @@
 const {app,BrowserWindow}=require('electron');const fs=require('fs'),os=require('os'),path=require('path');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'latch-integration-'));app.setPath('userData',dir);
-require('./electron/main');
+require('../electron/main');
 app.whenReady().then(async()=>{
  try{
   let w;for(let i=0;i<100;i++){w=BrowserWindow.getAllWindows()[0];if(w&&!w.webContents.isLoading())break;await new Promise(r=>setTimeout(r,100));}
@@ -21,8 +21,8 @@ app.whenReady().then(async()=>{
     await window.latch.profiles.remove(p.id);
     return {engines:status.backends,profiles:(await window.latch.profiles.list()).length,theme:(await window.latch.settings.get()).theme,invalidRejected,elevationGuarded,preferencesSaved:preferences.autoConnect&&preferences.connectionMode==='tun'};
   })()`);
-  fs.writeFileSync(path.join(__dirname,'qa/integration.json'),JSON.stringify(result,null,2));
- }catch(e){fs.writeFileSync(path.join(__dirname,'qa/integration-error.txt'),e.stack);process.exitCode=1;}
+  fs.writeFileSync(path.join(__dirname,'..','qa/integration.json'),JSON.stringify(result,null,2));
+ }catch(e){fs.writeFileSync(path.join(__dirname,'..','qa/integration-error.txt'),e.stack);process.exitCode=1;}
  finally{app.quit();}
 });
 // Temporary Electron data is retained for diagnostics; Chromium may still hold files at quit.

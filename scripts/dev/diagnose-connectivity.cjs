@@ -1,7 +1,7 @@
 // Diagnostic requests through separate loopback listeners; no Windows settings change.
 const fs=require('fs'),path=require('path'),net=require('net');
-const {SingBoxBackend}=require('./electron/vpn/singbox');
-const {probeProxy}=require('./electron/vpn/probe');
+const {SingBoxBackend}=require('../../electron/vpn/singbox');
+const {probeProxy}=require('../../electron/vpn/probe');
 async function freePort(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const port=s.address().port;await new Promise(r=>s.close(r));return port;}
 (async()=>{
  const root=path.join(process.env.APPDATA,'latch','latch'),saved=JSON.parse(fs.readFileSync(path.join(root,'state.json')));

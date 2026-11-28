@@ -1,6 +1,6 @@
 const {app,session}=require('electron');
 const fs=require('fs'),os=require('os'),path=require('path'),net=require('net');
-const {SingBoxBackend}=require('./electron/vpn/singbox');
+const {SingBoxBackend}=require('../../electron/vpn/singbox');
 app.setPath('userData',fs.mkdtempSync(path.join(os.tmpdir(),'latch-chromium-')));
 async function freePort(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));return p;}
 app.whenReady().then(async()=>{

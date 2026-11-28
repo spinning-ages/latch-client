@@ -141,7 +141,7 @@ npm start
 npm run build
 ```
 
-The repository contains source code only. Third-party runtime engines are not tracked in git; see [BUILD.md](BUILD.md) for the expected `bin/` layout and build notes. Official release builds bundle all required engines. OpenVPN profiles should use embedded certificates/keys; interactive credentials and external relative file references are not managed by the import form.
+The repository contains source code only. Third-party runtime engines are not tracked in git; see [BUILD.md](docs/BUILD.md) for the expected `bin/` layout and build notes. Official release builds bundle all required engines. OpenVPN profiles should use embedded certificates/keys; interactive credentials and external relative file references are not managed by the import form.
 
 ## Verification
 

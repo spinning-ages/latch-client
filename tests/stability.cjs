@@ -1,7 +1,7 @@
 // Read-only profile access; tests a separate loopback proxy without OS routing changes.
 const fs=require('fs'),path=require('path'),net=require('net');
-const {SingBoxBackend}=require('./electron/vpn/singbox');
-const {probeProxy}=require('./electron/vpn/probe');
+const {SingBoxBackend}=require('../electron/vpn/singbox');
+const {probeProxy}=require('../electron/vpn/probe');
 async function freePort(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));return p;}
 (async()=>{
  const dir=path.join(process.env.APPDATA,'latch','latch');

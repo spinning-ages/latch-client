@@ -1,6 +1,6 @@
 const fs=require('fs'),path=require('path'),net=require('net');
-const {SingBoxBackend,toOutbound}=require('./electron/vpn/singbox');
-const {probeProxy}=require('./electron/vpn/probe');
+const {SingBoxBackend,toOutbound}=require('../../electron/vpn/singbox');
+const {probeProxy}=require('../../electron/vpn/probe');
 (async()=>{
  const nekoray=process.env.NEKORAY_DIR||process.argv[2];
  if(!nekoray){console.error('Usage: NEKORAY_DIR=<path> node compare-latency.cjs');process.exitCode=1;return;}

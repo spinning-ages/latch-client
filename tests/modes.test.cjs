@@ -1,10 +1,10 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('fs'),os=require('os'),path=require('path'),http=require('http'),net=require('net');
 const {execFileSync}=require('child_process');
-const {buildConfig,toOutbound,SingBoxBackend,binPath}=require('./electron/vpn/singbox');
-const {checkNetwork}=require('./electron/vpn/networkGuard');
-const {VpnManager}=require('./electron/vpn/manager');
-const Store=require('./electron/store');
-const {BufferedLog}=require('./electron/logger');
+const {buildConfig,toOutbound,SingBoxBackend,binPath}=require('../electron/vpn/singbox');
+const {checkNetwork}=require('../electron/vpn/networkGuard');
+const {VpnManager}=require('../electron/vpn/manager');
+const Store=require('../electron/store');
+const {BufferedLog}=require('../electron/logger');
 const uuid='00000000-0000-0000-0000-000000000001';
 test('Full TUN config captures IPv4/IPv6, DNS and prevents routing loops',()=>{
  const config=buildConfig(toOutbound('trojan://test@192.0.2.1:443?sni=example.com'),{mode:'tun',splitTunnel:{mode:'exclude',ips:['192.168.1.0/24']}});
@@ -57,7 +57,7 @@ test('A self-referential local proxy is rejected without spawning an engine',asy
  const backend=new SingBoxBackend();await assert.rejects(backend.connect('socks5://127.0.0.1:10808','Loop',{settings:{localPort:10808}}),/traffic loop/);assert.equal(backend.proc,null);
 });
 test('Certificate pin parsing and exact-certificate authentication fail closed',()=>{
- const {parsePins,pinnedPem}=require('./electron/vpn/certificate');const crypto=require('crypto');
+ const {parsePins,pinnedPem}=require('../electron/vpn/certificate');const crypto=require('crypto');
  const raw=Buffer.from('test certificate bytes'),pin=crypto.createHash('sha256').update(raw).digest('hex');
  assert.deepEqual(parsePins('trojan://test@example.com?pcs='+pin),[pin]);
  assert.throws(()=>parsePins('trojan://test@example.com?pcs=bad'),/64 hexadecimal/);
@@ -72,13 +72,13 @@ test('Cancellation during a pending preflight never launches the backend',async(
  await manager.disconnect();release();await attempt;assert.equal(starts,0);assert.equal(manager.state,'disconnected');
 });
 test('Service wrapper uses a fixed executable, manual startup and bounded logs',()=>{
- const xml=require('./electron/vpn/service').xml();assert.match(xml,/<startmode>Manual/);assert.match(xml,/<executable>%BASE%\\sing-box.exe/);assert.match(xml,/<keepFiles>2/);assert.ok(!xml.includes('<interactive'));
+ const xml=require('../electron/vpn/service').xml();assert.match(xml,/<startmode>Manual/);assert.match(xml,/<executable>%BASE%\\sing-box.exe/);assert.match(xml,/<keepFiles>2/);assert.ok(!xml.includes('<interactive'));
 });
 test('Crash watchdog stops only its own matching engine process',async()=>{
  const {spawn}=require('child_process');const token='latch-watchdog-fixture-'+require('crypto').randomUUID();
  const child=spawn(process.execPath,['-e','setInterval(()=>{},1000)',token],{windowsHide:true,stdio:'ignore'});
  await new Promise((resolve,reject)=>{child.once('spawn',resolve);child.once('error',reject)});
- const watchdog=spawn(process.execPath,[path.join(__dirname,'electron/vpn/watchdog.cjs'),String(process.pid),String(child.pid),process.execPath,token],{windowsHide:true,stdio:['pipe','ignore','pipe']});
+ const watchdog=spawn(process.execPath,[path.join(__dirname,'..','electron/vpn/watchdog.cjs'),String(process.pid),String(child.pid),process.execPath,token],{windowsHide:true,stdio:['pipe','ignore','pipe']});
  try{
   const stopped=new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(new Error('watchdog did not stop fixture')),10000);child.once('exit',()=>{clearTimeout(timeout);resolve()})});
   watchdog.stdin.end();await stopped;assert.notEqual(child.exitCode,null);
@@ -105,7 +105,7 @@ test('Proxy routing sends excluded networks directly and included networks upstr
  } } finally {await backend.disconnect();await new Promise(r=>target.close(r));await new Promise(r=>upstream.close(r));}
 });
 test('Latency checks coalesce and disconnect suppresses stale results',async t=>{
- const probe=require('./electron/vpn/probe');let release,calls=0;
+ const probe=require('../electron/vpn/probe');let release,calls=0;
  t.mock.method(probe,'probeProxy',()=>{calls++;return new Promise(r=>release=r)});
  const manager=new VpnManager();manager.state='connected';manager.active={mode:'proxy'};
  let emissions=0;manager.on('latency',()=>emissions++);
@@ -116,7 +116,7 @@ test('Latency checks coalesce and disconnect suppresses stale results',async t=>
 });
 
 test('Advanced routing validates values, persists order and compiles supported engine rules',()=>{
- const {validateRouting,compileRouting}=require('./electron/vpn/routing');
+ const {validateRouting,compileRouting}=require('../electron/vpn/routing');
  const rules=[
   {type:'domain_suffix',value:'Example.com',action:'direct'},
   {type:'domain',value:'blocked.example.com',action:'block'},
@@ -170,7 +170,7 @@ test('TUN compatibility defaults reject IPv6 without letting it bypass the VPN',
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 test('Repeated Windows routing failures stop Full TUN and restore a disconnected state',async t=>{
- const probe=require('./electron/vpn/probe');t.mock.method(probe,'probeDirect',async()=>{throw new Error('network down')});
+ const probe=require('../electron/vpn/probe');t.mock.method(probe,'probeDirect',async()=>{throw new Error('network down')});
  let stops=0;const backend={isAvailable:()=>true,connect:async()=>{},disconnect:async()=>{stops++},stats:async()=>null};
  const manager=new VpnManager({backends:{test:backend},getSettings:()=>({connectionMode:'tun'})});manager._startStats=()=>{};
  await manager.connect({protocol:'test',profileId:'fixture',splitTunnel:{mode:'off'}});
@@ -191,7 +191,7 @@ test('Real engine traffic counters include completed transfers and require authe
  }finally{await backend.disconnect();await new Promise(r=>target.close(r));}
 });
 test('Subscriptions decode Base64 and refresh without deleting the active server or losing old data on errors',async()=>{
- const {parseFeed,download}=require('./electron/subscriptions');
+ const {parseFeed,download}=require('../electron/subscriptions');
  const uri='trojan://secret@192.0.2.1:443#First',next='trojan://other@192.0.2.2:443#Second';
  const feed=parseFeed(Buffer.from(uri+'\n'+uri+'\nssr://unsupported').toString('base64'));assert.equal(feed.entries.length,1);assert.equal(feed.skipped,1);assert.throws(()=>parseFeed('<html>Error</html>'));
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'latch-subscriptions-'));
