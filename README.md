@@ -40,8 +40,8 @@ Latch is a desktop control surface for VPN and proxy configurations you already 
 ### Installer (recommended)
 
 1. Download the build for your system:
-   - **[Latch-Setup-1.5.1-x64.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-Setup-1.5.1-x64.exe)** for 64-bit Windows.
-   - **[Latch-Setup-1.5.1-x86.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-Setup-1.5.1-x86.exe)** for 32-bit Windows.
+   - **[Latch-Setup-1.5.1-x64.exe](https://github.com/spinning-ages/latch-client/releases/download/v1.5.1/Latch-Setup-1.5.1-x64.exe)** for 64-bit Windows.
+   - **[Latch-Setup-1.5.1-x86.exe](https://github.com/spinning-ages/latch-client/releases/download/v1.5.1/Latch-Setup-1.5.1-x86.exe)** for 32-bit Windows.
 2. Run the installer and choose a destination folder.
 3. Launch Latch from the Start menu or desktop shortcut.
 
@@ -49,8 +49,8 @@ The build is not code-signed. If Windows SmartScreen shows a warning, open **Mor
 
 ### Portable
 
-- **[Latch-1.5.1-Windows-x64-Portable.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-1.5.1-Windows-x64-Portable.exe)** — 64-bit.
-- **[Latch-1.5.1-Windows-x86-Portable.exe](https://github.com/spinning-ages/latch-client/releases/latest/download/Latch-1.5.1-Windows-x86-Portable.exe)** — 32-bit.
+- **[Latch-1.5.1-Windows-x64-Portable.exe](https://github.com/spinning-ages/latch-client/releases/download/v1.5.1/Latch-1.5.1-Windows-x64-Portable.exe)** — 64-bit.
+- **[Latch-1.5.1-Windows-x86-Portable.exe](https://github.com/spinning-ages/latch-client/releases/download/v1.5.1/Latch-1.5.1-Windows-x86-Portable.exe)** — 32-bit.
 
 Run the file from a permanent folder. No installation is required. Keep it in the same location if you enable launch at sign-in.
 
@@ -61,7 +61,7 @@ Run the file from a permanent folder. No installation is required. Keep it in th
 - Administrator rights for **Full TUN**, native **WireGuard**, native **OpenVPN**, and the optional Windows service.
 - The x86 build bundles sing-box for proxy and Full TUN modes. Native WireGuard is not available on 32-bit Windows.
 
-Verify a download against **[SHA256SUMS.txt](https://github.com/spinning-ages/latch-client/releases/latest/download/SHA256SUMS.txt)** if you want to check integrity.
+Verify a download against **[SHA256SUMS.txt](https://github.com/spinning-ages/latch-client/releases/download/v1.5.1/SHA256SUMS.txt)** if you want to check integrity.
 
 ## Quick start
 
