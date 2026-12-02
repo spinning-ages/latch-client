@@ -415,19 +415,53 @@ pub async fn service_status() -> Result<service::ServiceStatus, String> {
 #[tauri::command]
 pub async fn service_action(
     app: AppHandle,
+    state: State<'_, AppState>,
     action: String,
 ) -> Result<service::ServiceStatus, String> {
     if !is_elevated() {
         return Err("Restart Latch as administrator to manage the Windows service.".into());
     }
     match action.as_str() {
-        "install" => service::install(&app).await,
-        "uninstall" => service::uninstall(false).await,
+        "install" => {
+            let connected = {
+                let manager = state.manager.lock().await;
+                manager.active.is_some()
+            };
+            if connected {
+                return Err("Disconnect before installing the service.".into());
+            }
+            service::install(&app).await
+        }
+        "uninstall" => {
+            disconnect_service_connection(&app, &state).await;
+            let result = service::uninstall(false).await?;
+            if let Ok(mut store) = state.store.lock() {
+                let _ = store.update_settings(json!({
+                    "serviceMode": false,
+                    "serviceAutoStart": false,
+                }));
+            }
+            Ok(result)
+        }
         "stop" => {
+            disconnect_service_connection(&app, &state).await;
             service::stop().await?;
             service::status().await
         }
         _ => Err("Unknown service action.".into()),
+    }
+}
+
+/// Stop and forget a service-backed connection before the service itself is
+/// stopped or removed, so the UI does not keep showing a dead connection.
+async fn disconnect_service_connection(app: &AppHandle, state: &AppState) {
+    let mut manager = state.manager.lock().await;
+    if manager
+        .active
+        .as_ref()
+        .is_some_and(|active| active.service)
+    {
+        let _ = manager.disconnect(app).await;
     }
 }
 

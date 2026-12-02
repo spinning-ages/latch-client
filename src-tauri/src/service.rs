@@ -75,17 +75,43 @@ pub async fn status() -> Result<ServiceStatus, String> {
         }
         return Err(stdout.trim().to_string());
     }
-    let state = stdout
-        .lines()
-        .find(|line| line.contains("STATE"))
-        .and_then(|line| line.split(':').nth(1))
-        .and_then(|value| value.trim().split_whitespace().next())
-        .and_then(|value| value.parse::<u32>().ok());
+    let state = parse_state(&stdout);
     Ok(ServiceStatus {
         installed: true,
         running: state == Some(4),
         state,
     })
+}
+
+/// sc.exe localizes the STATE label on non-English Windows ("СОСТОЯНИЕ",
+/// "STATUS", "ÉTAT"…), while the numeric state and the state tokens stay
+/// English. Fall back to the tokens the same way the legacy client does.
+fn parse_state(stdout: &str) -> Option<u32> {
+    const TOKENS: [&str; 7] = [
+        "STOPPED",
+        "START_PENDING",
+        "STOP_PENDING",
+        "RUNNING",
+        "CONTINUE_PENDING",
+        "PAUSE_PENDING",
+        "PAUSED",
+    ];
+    for line in stdout.lines() {
+        let Some(value) = line.split(':').nth(1) else {
+            continue;
+        };
+        let mut parts = value.trim().split_whitespace();
+        let Some(number) = parts.next().and_then(|part| part.parse::<u32>().ok()) else {
+            continue;
+        };
+        if line.contains("STATE") {
+            return Some(number);
+        }
+        if parts.next().is_some_and(|token| TOKENS.contains(&token)) {
+            return Some(number);
+        }
+    }
+    None
 }
 
 pub async fn install(app: &AppHandle) -> Result<ServiceStatus, String> {

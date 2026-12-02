@@ -40,6 +40,11 @@ pub fn run() {
             let settings = store.settings();
             let start_minimized = settings.start_minimized;
             let opacity = settings.opacity as f64 / 100.0;
+            if settings.auto_start {
+                // Refresh the sign-in entry so it follows the executable
+                // when a portable build is moved, like the legacy client.
+                let _ = autostart::set_enabled(true);
+            }
             app.manage(AppState::new(store));
 
             let _ = proxy::clear_system_proxy(None);
@@ -252,8 +257,22 @@ fn quit_app(app: &tauri::AppHandle) {
     tauri::async_runtime::spawn(async move {
         {
             let state = handle.state::<AppState>();
+            let keep_service = state
+                .store
+                .lock()
+                .ok()
+                .map(|store| store.settings().keep_service_running)
+                .unwrap_or(false);
             let mut manager = state.manager.lock().await;
-            let _ = manager.disconnect(&handle).await;
+            let service_connection = manager
+                .active
+                .as_ref()
+                .is_some_and(|active| active.service);
+            // "Keep service running after Quit": a service connection stays
+            // up, the same way the legacy client hands it off on exit.
+            if !(service_connection && keep_service) {
+                let _ = manager.disconnect(&handle).await;
+            }
         }
         handle.exit(0);
     });
