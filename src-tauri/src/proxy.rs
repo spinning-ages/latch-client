@@ -25,10 +25,14 @@ fn recovery_file() -> PathBuf {
 
 #[cfg(windows)]
 fn refresh_proxy() {
+    use std::os::windows::process::CommandExt;
     const SCRIPT: &str = r#"$s=Add-Type -MemberDefinition '[DllImport("wininet.dll",SetLastError=true)]public static extern bool InternetSetOption(IntPtr h,int o,IntPtr b,int l);' -Name W -Namespace I -PassThru; $s::InternetSetOption([IntPtr]::Zero,39,[IntPtr]::Zero,0); $s::InternetSetOption([IntPtr]::Zero,37,[IntPtr]::Zero,0)"#;
-    let _ = std::process::Command::new("powershell")
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+    let mut command = std::process::Command::new("powershell");
+    command
         .args(["-NoProfile", "-NonInteractive", "-Command", SCRIPT])
-        .status();
+        .creation_flags(CREATE_NO_WINDOW);
+    let _ = command.status();
 }
 
 #[cfg(not(windows))]

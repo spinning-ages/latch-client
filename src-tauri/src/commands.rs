@@ -82,8 +82,15 @@ pub fn app_relaunch_elevated(app: AppHandle) -> Result<Value, String> {
         "Start-Process -FilePath {} -Verb RunAs -WindowStyle Hidden",
         quote(&exe.to_string_lossy())
     );
-    std::process::Command::new("powershell")
-        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+    let mut command = std::process::Command::new("powershell");
+    command.args(["-NoProfile", "-NonInteractive", "-Command", &script]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    command
         .spawn()
         .map_err(|_| "Administrator restart was cancelled or failed.".to_string())?;
     app.exit(0);
@@ -517,14 +524,17 @@ pub(crate) async fn refresh_subscription(
 fn is_elevated() -> bool {
     #[cfg(windows)]
     {
-        let output = std::process::Command::new("powershell")
-            .args([
-                "-NoProfile",
-                "-NonInteractive",
-                "-Command",
-                "$p=New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent()); $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
-            ])
-            .output();
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        let mut command = std::process::Command::new("powershell");
+        command.args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$p=New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent()); $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
+        ]);
+        command.creation_flags(CREATE_NO_WINDOW);
+        let output = command.output();
         return output
             .map(|output| String::from_utf8_lossy(&output.stdout).trim() == "True")
             .unwrap_or(false);

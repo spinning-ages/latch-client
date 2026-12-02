@@ -380,12 +380,14 @@ impl VpnManager {
             serde_json::to_vec(&config).map_err(|e| e.to_string())?,
         )
         .map_err(|e| e.to_string())?;
-        let check = Command::new(&exe)
-            .args(["check", "-c"])
-            .arg(&config_file)
-            .output()
-            .await
-            .map_err(|e| e.to_string())?;
+        let mut check_command = Command::new(&exe);
+        check_command.args(["check", "-c"]).arg(&config_file);
+        #[cfg(windows)]
+        {
+            const CREATE_NO_WINDOW: u32 = 0x08000000;
+            check_command.creation_flags(CREATE_NO_WINDOW);
+        }
+        let check = check_command.output().await.map_err(|e| e.to_string())?;
         if !check.status.success() {
             let detail = String::from_utf8_lossy(&check.stderr);
             let _ = std::fs::remove_file(&config_file);
